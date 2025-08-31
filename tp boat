@@ -1,0 +1,59 @@
+-- サービス
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+-- GUI作成
+local ScreenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+ScreenGui.Name = "BoatTPGui"
+
+-- フレーム
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 200, 0, 100)
+Frame.Position = UDim2.new(0.5, -100, 0.5, -50)
+Frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+
+-- TPボタン
+local TpButton = Instance.new("TextButton", Frame)
+TpButton.Size = UDim2.new(0.8, 0, 0.4, 0)
+TpButton.Position = UDim2.new(0.1, 0, 0.2, 0)
+TpButton.Text = "船にTP"
+TpButton.BackgroundColor3 = Color3.fromRGB(60, 120, 200)
+TpButton.TextColor3 = Color3.new(1,1,1)
+
+-- 閉じるボタン (×)
+local CloseButton = Instance.new("TextButton", Frame)
+CloseButton.Size = UDim2.new(0.2, 0, 0.2, 0)
+CloseButton.Position = UDim2.new(0.8, 0, 0, 0)
+CloseButton.Text = "×"
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+CloseButton.TextColor3 = Color3.new(1,1,1)
+
+-- 船の運転席にTPする関数
+local function tpToBoatDriverSeat()
+    local closestSeat
+    local closestDist = math.huge
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("VehicleSeat") then -- 運転席だけ
+            local dist = (obj.Position - hrp.Position).Magnitude
+            if dist < closestDist then
+                closestDist = dist
+                closestSeat = obj
+            end
+        end
+    end
+    
+    if closestSeat then
+        hrp.CFrame = closestSeat.CFrame + Vector3.new(0, 2, 0)
+        print("運転席にTPしました:", closestSeat:GetFullName())
+    else
+        warn("運転席が見つかりませんでした")
+    end
+end
+
+-- ボタン動作
+TpButton.MouseButton1Click:Connect(tpToBoatDriverSeat)
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
